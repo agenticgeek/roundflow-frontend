@@ -70,7 +70,7 @@ function parseBulkValidationErrors(message: string): BulkRowError[] | null {
   }
 }
 
-interface ImportPropertiesPanelProps {
+interface ImportPropertiesPanelBaseProps {
   roundOptions: SelectOption[]
   serviceAreaOptions: SelectOption[]
   /** Catalogue services the user can assign per row. */
@@ -83,17 +83,26 @@ interface ImportPropertiesPanelProps {
    * frequency (GAP-009) instead of the draft default (every 4 weeks).
    */
   roundFrequencies?: Readonly<Record<string, PropertyDraft['cleaningFrequency']>>
-  /** Saves one property. Used row-by-row when no bulk saver is provided. */
-  onSaveProperty: (draft: PropertyDraft) => Promise<void> | void
-  /**
-   * Saves many rows per request (POST /setup/step/9/bulk). When provided it replaces the
-   * row-by-row loop. Resolves with the number created and the rows that failed; throws the
-   * ApiError as-is (400 = every row in the request failed). Replaying the same
-   * `idempotencyKey` returns the original result instead of importing again.
-   */
-  onSaveProperties?: (drafts: PropertyDraft[], idempotencyKey: string) => Promise<BulkSaveResult>
   onClose: () => void
 }
+
+/** Saves one property. Used row-by-row when no bulk saver is provided. */
+type SaveProperty = (draft: PropertyDraft) => Promise<void> | void
+
+/**
+ * Saves many rows per request (POST /setup/step/9/bulk or /properties/bulk). When provided it
+ * replaces the row-by-row loop. Resolves with the number created and the rows that failed;
+ * throws the ApiError as-is (400 = every row in the request failed). Replaying the same
+ * `idempotencyKey` returns the original result instead of importing again.
+ */
+type SaveProperties = (drafts: PropertyDraft[], idempotencyKey: string) => Promise<BulkSaveResult>
+
+/** At least one of the two savers is required. */
+type ImportPropertiesPanelProps = ImportPropertiesPanelBaseProps &
+  (
+    | { onSaveProperties: SaveProperties; onSaveProperty?: SaveProperty }
+    | { onSaveProperties?: SaveProperties; onSaveProperty: SaveProperty }
+  )
 
 /** Backend field names shown to the user as plain labels in the failed-rows list. */
 const FIELD_LABELS: Record<string, string> = { serviceIds: 'Services', serviceId: 'Service' }
@@ -325,7 +334,7 @@ export function ImportPropertiesPanel({
     const savedRowNumbers: number[] = []
     for (const [index, draft] of drafts.entries()) {
       try {
-        await onSaveProperty(draft)
+        await onSaveProperty!(draft)
         savedRowNumbers.push(activeProperties[index]!.rowNumber)
       } catch (error) {
         failures.push({
@@ -341,7 +350,7 @@ export function ImportPropertiesPanel({
   }
 
   /**
-   * POST /setup/step/9/bulk in chunks of BULK_CHUNK_SIZE rows — each request runs in one
+   * Bulk requests in chunks of BULK_CHUNK_SIZE rows — each request runs in one
    * database transaction, and small chunks keep it inside the backend's time limit. Good rows
    * save even when others in the chunk fail; a timeout or 5xx is retried once with the same
    * idempotency key (a replay can't import twice). Saved rows leave the list afterwards, so

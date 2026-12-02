@@ -29,10 +29,6 @@ vi.mock('@/features/settings/hooks/useSettings', async (importOriginal) => ({
   useServiceAreas: () => ({ data: [] }),
   useServices: () => ({ data: [] }),
 }))
-vi.mock('@/features/properties/hooks/useProperties', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/features/properties/hooks/useProperties')>()),
-  useCreateProperty: () => ({ mutateAsync: vi.fn() }),
-}))
 
 const { CustomersScreen } = await import('@/components/customers/CustomersScreen')
 const { AddPropertyStep } = await import('@/components/setup-wizard/steps/AddPropertyStep')

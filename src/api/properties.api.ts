@@ -10,6 +10,8 @@ import type {
   PropertyCreateResult,
   PropertyNote,
   PropertyUpdateInput,
+  SetupStep9BulkInput,
+  SetupStep9BulkResult,
 } from '@/api/types'
 
 /** PATCH /properties/:id — the Property plus where a frequency change moved it (B3 · GAP-018). */
@@ -115,6 +117,10 @@ export const propertiesApi = {
 
   createProperty: (input: PropertyCreateInput) =>
     api<PropertyCreateResult>('/properties', jsonRequest('POST', input)),
+
+  // CONTRACT-DIFF: not in the generated OpenAPI yet. Same body and result as POST /setup/step/9/bulk.
+  createPropertiesBulk: (input: SetupStep9BulkInput) =>
+    api<SetupStep9BulkResult>('/properties/bulk', jsonRequest('POST', input)),
 
   updateProperty: (id: string, input: PropertyUpdateInput) =>
     api<PropertyUpdateResult>(`/properties/${id}`, jsonRequest('PATCH', input)),
