@@ -233,6 +233,18 @@ const AUDIT_REMEDIATION_FILES = [
   'src/features/closures/components/ApplyPreviewDialog.tsx',
   'src/features/closures/components/ClosureWarning.tsx',
   'src/content/closures.ts',
+  // Onboarding guide: first-run app tour
+  'src/content/onboarding-guide.ts',
+  'src/lib/onboarding-tour.ts',
+  'src/components/app/OnboardingGuide.tsx',
+  'src/components/app/ReplayTourButton.tsx',
+  // Owner email transfer (2026-12-03): new whole files gated at 100% per file.
+  'src/api/owner-transfer.api.ts',
+  'src/lib/pending-transfer.ts',
+  'src/content/owner-transfer.ts',
+  'src/features/settings/hooks/useOwnerTransfer.ts',
+  'src/components/settings/AccountTransferPanel.tsx',
+  'src/pages/AcceptTransfer.tsx',
 ]
 
 export default defineConfig({

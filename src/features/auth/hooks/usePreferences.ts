@@ -18,6 +18,8 @@ export function useUpdatePreferences() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (patch: UserPreferences) => authApi.updatePreferences(patch),
+    // Background UI state: a rejected save is not worth an error toast.
+    meta: { silenceGlobalError: true },
     onSuccess: (data: UserPreferencesResponse) => {
       queryClient.setQueryData(queryKeys.auth.preferences, data)
     },

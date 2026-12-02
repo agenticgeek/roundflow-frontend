@@ -287,6 +287,7 @@ export interface SetupWizardContent {
         postcodeSectors: { label: string; placeholder: string; hint: string; remove: string }
         notes: { label: string; placeholder: string }
       }
+      saveHint: string
       actions: { confirm: string; save: string; cancel: string }
       validation: {
         nameRequired: string
@@ -376,8 +377,10 @@ export interface SetupWizardContent {
       unassigned: { label: string; description: string }
       areaHint: string
       noAreaHint: string
+      noAreaMatch: string
       noRounds: string
     }
+    saveHint: string
     actions: { saveAndAdd: string; save: string; saving: string }
     list: {
       heading: string
@@ -1329,11 +1332,12 @@ export const setupWizardContent = {
         postcodeSectors: {
           label: 'Postcode sectors',
           placeholder: 'Type a sector, press Enter',
-          hint: 'e.g. NE66 1 — the first part of the postcode plus the next digit',
+          hint: 'Press Enter or type a comma after each sector to add it, e.g. NE66 1 (the first part of the postcode plus the next digit).',
           remove: 'Remove {sector}',
         },
         notes: { label: 'Notes (optional)', placeholder: 'Notes' },
       },
+      saveHint: 'Press Add area before you continue. Only the areas listed below are saved.',
       actions: { confirm: 'Add area', save: 'Save area', cancel: 'Cancel' },
       validation: {
         nameRequired: 'Area name is required.',
@@ -1471,8 +1475,10 @@ export const setupWizardContent = {
       },
       areaHint: 'Only rounds in {area} are shown, because the postcode is in {area}.',
       noAreaHint: 'Enter the postcode to see the rounds in its area.',
+      noAreaMatch: 'None of your areas cover this postcode. Add its sector in Step {step}, or leave the property unassigned for now.',
       noRounds: '{area} has no rounds yet — leave it unassigned, or add a round in Step {step}.',
     },
+    saveHint: 'Save the property before you continue, or it won’t be added.',
     actions: { saveAndAdd: 'Save & add another', save: 'Save property', saving: 'Saving…' },
     list: {
       heading: 'Added properties ({count})',
@@ -1903,7 +1909,7 @@ export const setupWizardContent = {
       openButton: 'Import from CSV',
       title: 'Import properties from a spreadsheet',
       description:
-        'Upload a CSV or Excel (.xlsx) file, or paste rows copied from your customer export. We read the name, phone, email and service address columns. Pick the round to apply to every imported property — you can edit each one later.',
+        'Upload a CSV or Excel (.xlsx) file, or paste rows copied from your customer export. We read the name, phone, email and service address columns. Pick the round to apply to every imported property — you can edit each one later. Rows with the same mobile or email are added to the same customer.',
       pasteLabel: 'Paste your rows (including the header row)',
       pastePlaceholder:
         'First name\tLast name\tMobile phone\tEmail\tService street 1\tService city\tService postcode\nOliver\tClarke\t07500 208 733\toliver@example.com\t63 Manor Road\tLiverpool\tL24 2XD',

@@ -42,6 +42,15 @@ export const customersContent = {
     round: {
       label: 'Rounds',
     },
+    propertyGroup: {
+      label: 'Property type',
+      options: [
+        { value: 'all', label: 'All property types' },
+        { value: 'commercial', label: 'Commercial' },
+        { value: 'residential', label: 'Residential' },
+        { value: 'unset', label: 'Not set' },
+      ] satisfies CustomerFilterOption[],
+    },
     status: {
       label: 'Status',
       allLabel: 'All Statuses',

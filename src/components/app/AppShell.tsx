@@ -9,6 +9,7 @@ import { BulkMessageModal } from '@/components/dashboard/BulkMessageModal'
 import { CreateRoundModal } from '@/components/round-planner/CreateRoundModal'
 import { AddPropertyModal } from '@/components/properties/AddPropertyModal'
 import { AppMobileHeader, AppMobileNav, AppSidebar } from '@/components/app/AppSidebar'
+import { OnboardingGuide } from '@/components/app/OnboardingGuide'
 import { useAppSidebar } from '@/hooks/use-app-sidebar'
 import { useAppBootstrap } from '@/providers/AppBootstrapProvider'
 import { cn } from '@/lib/utils'
@@ -112,6 +113,8 @@ export function AppShell({
         onClose={quickActions.closeAddOneOffJobModal}
         defaultRoundId={oneOffJobDefaultRoundId}
       />
+
+      <OnboardingGuide />
     </div>
   )
 }

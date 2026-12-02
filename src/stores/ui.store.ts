@@ -22,6 +22,9 @@ type NewUiToast = Omit<UiToast, 'id'>
 interface UiState {
   modal: UiModal | null
   toasts: UiToast[]
+  /** The first-run app tour (`OnboardingGuide`) is showing. */
+  tourOpen: boolean
+  setTourOpen: (open: boolean) => void
   openModal: (modal: UiModal) => void
   closeModal: () => void
   pushToast: (toast: NewUiToast) => string
@@ -35,6 +38,8 @@ function createToastId() {
 export const useUiStore = create<UiState>((set, get) => ({
   modal: null,
   toasts: [],
+  tourOpen: false,
+  setTourOpen: (tourOpen) => set({ tourOpen }),
   openModal: (modal) => set({ modal }),
   closeModal: () => set({ modal: null }),
   pushToast: (toast) => {

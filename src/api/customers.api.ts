@@ -25,6 +25,7 @@ function toQuery(params: CustomerListParams = {}): string {
   if (params.search) search.set('search', params.search)
   if (params.roundId) search.set('roundId', params.roundId)
   if (params.status) search.set('status', params.status)
+  if (params.propertyGroup) search.set('propertyGroup', params.propertyGroup)
   if (params.page != null) search.set('page', String(params.page))
   if (params.pageSize != null) search.set('pageSize', String(params.pageSize))
   const qs = search.toString()

@@ -52,6 +52,7 @@ import {
   type SettingsServiceAreaRow,
   type SettingsTechnicianRow,
 } from '@/features/settings/lib/mappers'
+import { ReplayTourButton } from '@/components/app/ReplayTourButton'
 import { useAppBootstrap } from '@/providers/AppBootstrapProvider'
 import { EmailBrandingPanel } from '@/features/email/components/EmailBrandingPanel'
 import { FailedMessagesPanel } from '@/features/integrations/components/FailedMessagesPanel'
@@ -70,6 +71,7 @@ import { useGhlStatus } from '@/features/settings/hooks/useGhl'
 import { readIntegrationReturn, useIntegrationReturn } from '@/features/settings/hooks/useIntegrationReturn'
 import { parseInvoiceDueDays } from '@/features/settings/lib/business-rules'
 import { KpiThresholdsPanel } from '@/components/settings/KpiThresholdsPanel'
+import { AccountTransferPanel } from '@/components/settings/AccountTransferPanel'
 import { ClosuresPanel } from '@/features/closures/components/ClosuresPanel' // business closures
 import { isValidPostcodeSector } from '@/lib/postcode'
 import { DashboardIcon } from '@/components/dashboard/DashboardIcon'
@@ -140,6 +142,7 @@ export function SettingsScreen() {
   const isAdmin = useIsAdmin()
   const [activeSection, setActiveSection] = useState<SettingsSectionId>(() => {
     if (location.pathname === ROUTES.settingsFailedMessages && isAdmin) return 'failed-messages'
+    if (location.pathname === ROUTES.settingsAccountTransfer && isAdmin) return 'account-transfer'
     if (location.pathname === ROUTES.settingsEmail) return 'email'
     const returned = readIntegrationReturn(location.search)
     if (returned?.provider === 'ghl') return 'integrations'
@@ -157,6 +160,7 @@ export function SettingsScreen() {
           {settingsContent.title}
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">{settingsContent.subtitle}</p>
+        <ReplayTourButton />
         {!canMutate ? (
           <p className="mt-2 text-sm text-muted">
             You can view settings, but only admins and managers can make changes.
@@ -208,6 +212,8 @@ export function SettingsScreen() {
             <ClosuresPanel />
           ) : activeSection === 'failed-messages' && isAdmin ? (
             <FailedMessagesPanel />
+          ) : activeSection === 'account-transfer' && isAdmin ? (
+            <AccountTransferPanel />
           ) : (
             <ServiceCataloguePanel canMutate={canMutate} />
           )}

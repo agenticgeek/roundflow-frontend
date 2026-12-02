@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { InvoiceRecord } from '@/api/invoices.api'
+import { SendPaymentLinkModal, type PaymentLinkRecord } from '@/components/debt-payment/SendPaymentLinkModal'
 import { MarkInvoicePaidModal } from '@/components/invoices/MarkInvoicePaidModal'
 import { ChannelPicker, MessagingErrorNotice } from '@/components/messaging/ChannelPicker'
 import { useChannelChoice } from '@/features/messaging/hooks/useChannels'
@@ -8,6 +9,7 @@ import { useToast } from '@/components/ui/toast'
 import { propertyDetailContent } from '@/content/property-detail'
 import { sharedActionsContent } from '@/content/shared-actions'
 import { useSendInvoiceVia } from '@/features/invoices/hooks/useInvoiceActions'
+import { isOpenInvoice } from '@/features/invoices/lib/list'
 import { formatInvoiceMoney, formatInvoiceNumber } from '@/features/invoices/lib/mappers'
 import { ApiError } from '@/lib/errors'
 
@@ -27,6 +29,7 @@ export function InvoiceSendPanel({ invoice, customerName }: { invoice: InvoiceRe
   const [channel, setChannel] = useChannelChoice()
   const [error, setError] = useState<unknown>(null)
   const [markPaidOpen, setMarkPaidOpen] = useState(false)
+  const [cardLink, setCardLink] = useState<PaymentLinkRecord | null>(null)
   const alreadySent =
     invoice.status === 'SENT' || (error instanceof ApiError && error.code === 'INVOICE_ALREADY_SENT')
 
@@ -54,10 +57,26 @@ export function InvoiceSendPanel({ invoice, customerName }: { invoice: InvoiceRe
         <ModalButton compact onClick={() => setMarkPaidOpen(true)} disabled={send.isPending}>
           {sharedActionsContent.markPaid.action}
         </ModalButton>
+        {isOpenInvoice(invoice.status) ? (
+          <ModalButton
+            compact
+            disabled={send.isPending}
+            onClick={() =>
+              setCardLink({
+                invoiceId: invoice.id,
+                customer: invoice.customer?.name || customerName,
+                amountOwed: formatInvoiceMoney(invoice.amount),
+              })
+            }
+          >
+            {sharedActionsContent.cardLink.action}
+          </ModalButton>
+        ) : null}
         <ModalButton compact variant="primary" loading={send.isPending} onClick={() => void handleSend()}>
           {alreadySent ? copy.sendAgain : propertyDetailContent.generateInvoiceModal.actions.sendNow}
         </ModalButton>
       </div>
+      <SendPaymentLinkModal open={cardLink !== null} record={cardLink} onClose={() => setCardLink(null)} />
       {markPaidOpen ? (
         <MarkInvoicePaidModal
           invoice={{

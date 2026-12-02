@@ -6,6 +6,7 @@ import type {
   PauseServiceInput,
   PropertyCreateInput,
   PropertyUpdateInput,
+  SetupStep9BulkInput,
 } from '@/api/types'
 import {
   invalidateCustomers,
@@ -25,6 +26,21 @@ export function useCreateProperty() {
       if (input.roundId) {
         void invalidateRounds(queryClient)
       }
+    },
+  })
+}
+
+/** CSV import on the Customers screen: POST /properties/bulk. */
+export function useCreatePropertiesBulk() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: SetupStep9BulkInput) => propertiesApi.createPropertiesBulk(input),
+    // The import panel reports every failure itself (per-row 400s, partial 5xx).
+    meta: { silenceGlobalError: true },
+    // Refresh even on failure: a request that timed out may still have saved its rows.
+    onSettled: () => {
+      void invalidateCustomers(queryClient)
+      void invalidateRounds(queryClient)
     },
   })
 }

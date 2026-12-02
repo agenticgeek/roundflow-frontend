@@ -12,19 +12,20 @@ import { AddCustomerModal } from '@/components/customers/AddCustomerModal'
 import { recordModalsContent } from '@/content/record-modals'
 import { AssignToRoundModal } from '@/components/customers/AssignToRoundModal'
 import { CustomersScreenSkeleton } from '@/components/customers/CustomersSkeletons'
-import { ImportPropertiesPanel } from '@/components/setup-wizard/ImportPropertiesPanel'
+import { ImportPropertiesPanel, type BulkSaveResult } from '@/components/setup-wizard/ImportPropertiesPanel'
 import { setupWizardContent } from '@/content/setup-wizard'
 import type { PropertyDraft } from '@/types/setup-wizard'
-import type { CustomerListParams, PropertyCreateInput } from '@/api/types'
+import type { CustomerListParams, PropertyGroup } from '@/api/types'
 import { LoadingOverlay } from '@/components/ui/loading-overlay'
 import { Pager } from '@/components/ui/pager'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { CUSTOMERS_PAGE_SIZE, useCustomers } from '@/features/customers/hooks/useCustomers'
 import { customerListRowToRecord, formatMoney } from '@/features/customers/lib/mappers'
-import { useCreateProperty } from '@/features/properties/hooks/useProperties'
+import { useCreatePropertiesBulk } from '@/features/properties/hooks/useProperties'
 import { useRounds } from '@/features/rounds/hooks/useRounds'
 import { useServiceAreas, useServices } from '@/features/settings/hooks/useSettings'
 import { settingsServiceAreasToRows } from '@/features/settings/lib/mappers'
+import { propertyDraftToStep9BulkItem } from '@/features/setup/lib/mappers'
 import { useAppBootstrap } from '@/providers/AppBootstrapProvider'
 import { roundFrequencyMap } from '@/lib/round-frequency'
 import { cn } from '@/lib/utils'
@@ -96,6 +97,7 @@ export function CustomersScreen() {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [roundId, setRoundId] = useState('all')
+  const [propertyGroup, setPropertyGroup] = useState<PropertyGroup | 'all'>('all')
   const [statusIds, setStatusIds] = useState<string[]>(() => [...defaultStatusFilters])
   const [assignRecordId, setAssignRecordId] = useState<string | null>(null)
   const [showImport, setShowImport] = useState(false)
@@ -103,7 +105,7 @@ export function CustomersScreen() {
   const [addPropertyFor, setAddPropertyFor] = useState<{ id: string; name: string } | null>(null)
 
   const { canMutate } = useAppBootstrap()
-  const createProperty = useCreateProperty()
+  const createPropertiesBulk = useCreatePropertiesBulk()
   const roundsQuery = useRounds('ACTIVE')
   const serviceAreasQuery = useServiceAreas(showImport)
   // Only the Import panel needs services — don't load them alongside the list.
@@ -113,7 +115,7 @@ export function CustomersScreen() {
   const apiRoundId = roundId !== 'all' && roundId !== 'not-assigned' ? roundId : undefined
 
   // Paging restarts at 1 whenever the search or a filter changes.
-  const filterKey = `${debouncedSearch}|${roundId}|${statusIds.join(',')}`
+  const filterKey = `${debouncedSearch}|${roundId}|${propertyGroup}|${statusIds.join(',')}`
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 })
   const page = pageState.key === filterKey ? pageState.page : 1
 
@@ -122,10 +124,11 @@ export function CustomersScreen() {
       search: debouncedSearch || undefined,
       roundId: apiRoundId,
       status: serverStatus,
+      propertyGroup: propertyGroup === 'all' ? undefined : propertyGroup,
       page,
       pageSize: CUSTOMERS_PAGE_SIZE,
     }),
-    [apiRoundId, debouncedSearch, page, serverStatus],
+    [apiRoundId, debouncedSearch, page, propertyGroup, serverStatus],
   )
   const customersQuery = useCustomers(listParams)
   const pagination = customersQuery.data?.pagination
@@ -223,29 +226,20 @@ export function CustomersScreen() {
     [servicesQuery.data],
   )
 
-  async function handleImportSave(draft: PropertyDraft) {
-    const round = (roundsQuery.data ?? []).find((item) => item.id === draft.round)
-    if (!round) {
-      throw new Error('Pick a round to import into.')
-    }
-    if (!draft.serviceArea) {
-      throw new Error('Pick a service area to import into.')
-    }
-    const price = Number(String(draft.pricePerVisit).replace(/[^0-9.]/g, '')) || 0
-    const input: PropertyCreateInput = {
-      customerName: draft.customerName.trim(),
-      addressLine: draft.fullAddress.trim(),
-      postcode: draft.postcode.trim(),
-      price,
-      phone: draft.phone.trim() || undefined,
-      landline: draft.landline.trim() || undefined,
-      email: draft.email.trim() || undefined,
-      serviceAreaId: draft.serviceArea,
-      serviceId: draft.serviceIds[0] ?? (draft.serviceId || undefined),
-      serviceIds: draft.serviceIds.length > 0 ? draft.serviceIds : undefined,
-      roundId: round.id,
-    }
-    await createProperty.mutateAsync(input)
+  /**
+   * One POST /properties/bulk per chunk the import panel sends. The spreadsheet has no property
+   * type, frequency or payment method, so the draft defaults for them are dropped: the round's
+   * frequency and the business's default payment method apply. The ApiError is left untouched
+   * so the panel can read its status and body (400 = every row failed).
+   */
+  async function handleImportSave(drafts: PropertyDraft[], idempotencyKey: string): Promise<BulkSaveResult> {
+    const result = await createPropertiesBulk.mutateAsync({
+      properties: drafts.map((draft) =>
+        propertyDraftToStep9BulkItem({ ...draft, propertyType: '', cleaningFrequency: '', paymentMethod: '' }),
+      ),
+      idempotencyKey,
+    })
+    return { created: result.created, errors: result.errors ?? [] }
   }
 
   if (customersQuery.isPending) {
@@ -299,7 +293,7 @@ export function CustomersScreen() {
           servicePrices={importServicePrices}
           draftDefaults={setupWizardContent.addProperty.draftDefaults}
           roundFrequencies={roundFrequencyMap(roundsQuery.data)}
-          onSaveProperty={handleImportSave}
+          onSaveProperties={handleImportSave}
           onClose={() => setShowImport(false)}
         />
       ) : null}
@@ -346,6 +340,14 @@ export function CustomersScreen() {
             value={roundId}
             onChange={(event) => setRoundId(event.target.value)}
             options={roundOptions}
+            className="min-w-36 border-accent/25 bg-accent-surface shadow-none"
+          />
+          <Select
+            inputSize="sm"
+            aria-label={customersContent.filters.propertyGroup.label}
+            value={propertyGroup}
+            onChange={(event) => setPropertyGroup(event.target.value as PropertyGroup | 'all')}
+            options={[...customersContent.filters.propertyGroup.options]}
             className="min-w-36 border-accent/25 bg-accent-surface shadow-none"
           />
           <MultiSelect

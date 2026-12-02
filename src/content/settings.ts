@@ -21,6 +21,7 @@ export type SettingsSectionId =
   | 'kpi-thresholds'
   | 'closures'
   | 'failed-messages'
+  | 'account-transfer'
 
 export interface SettingsSectionDefinition {
   id: SettingsSectionId
@@ -47,6 +48,7 @@ export const settingsContent = {
     { id: 'kpi-thresholds', label: 'KPI Thresholds', icon: 'alert' },
     { id: 'closures', label: 'Closures', icon: 'calendar' },
     { id: 'failed-messages', label: 'Failed integration messages', icon: 'alert', adminOnly: true },
+    { id: 'account-transfer', label: 'Account transfer', icon: 'user', adminOnly: true },
   ] satisfies SettingsSectionDefinition[],
   businessProfile: {
     heading: 'Business Profile',
@@ -91,6 +93,8 @@ export const settingsContent = {
     goCardlessConnect: {
       tokenLabel: 'Access token',
       tokenPlaceholder: 'Paste your GoCardless access token',
+      tokenHint:
+        'In your GoCardless dashboard, go to Developers → Create → Access token and choose read-write access. Copy it as soon as it’s created.',
       tokenRequired: 'Paste your GoCardless access token.',
       environmentLabel: 'Environment',
       environments: [

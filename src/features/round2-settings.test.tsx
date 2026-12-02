@@ -200,8 +200,8 @@ describe('EditCustomerRecordModal (BUG-08 + changed-only)', () => {
         onClose={onClose}
       />,
     )
-    // Both selects offer "Not set" because the plan has neither value yet.
-    expect(await screen.findAllByRole('button', { name: 'Not set' })).toHaveLength(2)
+    // Property type, clean method and payment method all show "Not set".
+    expect(await screen.findAllByRole('button', { name: 'Not set' })).toHaveLength(3)
     await user.click(screen.getByRole('button', { name: 'Save Changes' }))
     await waitFor(() => expect(onClose).toHaveBeenCalled())
     expect(calls).toEqual([])

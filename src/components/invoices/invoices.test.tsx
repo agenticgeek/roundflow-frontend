@@ -143,6 +143,7 @@ describe('InvoicesScreen (GAP-028)', () => {
     renderWithProviders(<InvoicesScreen />)
     expect(await screen.findByText('INV-001')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Resend' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Send card link' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Preview' })).toBeInTheDocument()
   })
 
@@ -182,6 +183,37 @@ describe('InvoicesScreen (GAP-028)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Resend' }))
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('sends a card link for an unpaid invoice only', async () => {
+    let sent: unknown
+    server.use(
+      on('get', '/invoices', () =>
+        specJson('/invoices', 'get', 200, {
+          rows: [
+            invoiceRow({ id: 'inv0', invoiceNumber: 'INV-000', status: 'PAID' }),
+            invoiceRow({ id: 'inv2', invoiceNumber: 'INV-002', status: 'VOID' }),
+            invoiceRow(),
+          ],
+          pagination: onePage,
+        }),
+      ),
+      on('post', '/debt/{id}/payment-link', async ({ request, params }) => {
+        sent = { id: params.id, body: await request.json() }
+        return HttpResponse.json({ url: 'https://pay.test/x', paymentUrl: 'https://pay.test/x', messageId: 'm1', channel: 'SMS', expiresAt: null })
+      }),
+    )
+    const { user } = renderWithProviders(<InvoicesScreen />)
+    expect(await screen.findByText('INV-000')).toBeInTheDocument()
+    // Paid and void rows have no button, so only one is found.
+    await user.click(screen.getByRole('button', { name: 'Send card link' }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText('Jo Coates')).toBeInTheDocument()
+    expect(within(dialog).getByText('£20.00')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Generate & Send Link' }))
+    expect(await screen.findByText('Payment link sent to Jo Coates')).toBeInTheDocument()
+    expect(sent).toMatchObject({ id: 'inv1', body: { message: expect.stringContaining('£20.00') } })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 

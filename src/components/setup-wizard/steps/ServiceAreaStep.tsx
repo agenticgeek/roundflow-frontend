@@ -1,5 +1,5 @@
 import type { FormEvent, KeyboardEvent } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ServiceArea, ServiceAreaData } from '@/types/setup-wizard'
 import { setupWizardContent } from '@/content/setup-wizard'
 import { setupStepPosition } from '@/config/setup-wizard'
@@ -91,6 +91,7 @@ export function ServiceAreaStep({ initialValues, onSubmit }: ServiceAreaStepProp
   const [editingId, setEditingId] = useState<string | null>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
   const sectorInputRef = useRef<HTMLInputElement>(null)
+  const sectorHintId = useId()
 
   // Resync when the parent refetches (e.g. after a failed save rolls back a
   // locally-deleted area that's still referenced server-side) — a deleted area
@@ -266,6 +267,7 @@ export function ServiceAreaStep({ initialValues, onSubmit }: ServiceAreaStepProp
                 ref={sectorInputRef}
                 value={form.sectorDraft}
                 aria-label={addForm.fields.postcodeSectors.label}
+                aria-describedby={sectorHintId}
                 aria-invalid={Boolean(formErrors.sectors)}
                 onChange={(event) => {
                   setForm((prev) => ({ ...prev, sectorDraft: event.target.value.toUpperCase() }))
@@ -277,7 +279,7 @@ export function ServiceAreaStep({ initialValues, onSubmit }: ServiceAreaStepProp
                 className="min-w-[10rem] flex-1 bg-transparent px-1 py-1 text-[15px] text-foreground outline-none placeholder:text-muted"
               />
             </div>
-            <p className="mt-2 text-sm text-muted">{addForm.fields.postcodeSectors.hint}</p>
+            <p id={sectorHintId} className="mt-2 text-sm text-muted">{addForm.fields.postcodeSectors.hint}</p>
           </Field>
 
           <Field label={addForm.fields.notes.label} labelWeight="medium" className="sm:col-span-2">
@@ -290,7 +292,8 @@ export function ServiceAreaStep({ initialValues, onSubmit }: ServiceAreaStepProp
           </Field>
         </div>
 
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
+        <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+          {editingId ? null : <p className="mr-auto text-sm text-muted">{addForm.saveHint}</p>}
           {editingId ? (
             <button
               type="button"
