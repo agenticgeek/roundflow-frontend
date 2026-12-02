@@ -21,6 +21,7 @@ export type SettingsSectionId =
   | 'kpi-thresholds'
   | 'closures'
   | 'failed-messages'
+  | 'account-transfer'
 
 export interface SettingsSectionDefinition {
   id: SettingsSectionId
@@ -47,6 +48,7 @@ export const settingsContent = {
     { id: 'kpi-thresholds', label: 'KPI Thresholds', icon: 'alert' },
     { id: 'closures', label: 'Closures', icon: 'calendar' },
     { id: 'failed-messages', label: 'Failed integration messages', icon: 'alert', adminOnly: true },
+    { id: 'account-transfer', label: 'Account transfer', icon: 'user', adminOnly: true },
   ] satisfies SettingsSectionDefinition[],
   businessProfile: {
     heading: 'Business Profile',

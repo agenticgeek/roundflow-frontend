@@ -13,6 +13,7 @@ const GUEST_PATHS: readonly string[] = [
   ROUTES.resetPassword,
   ROUTES.acceptInvite,
   ROUTES.technicianSetup,
+  ROUTES.acceptTransfer,
 ]
 
 function readStorage(key: string): string | null {

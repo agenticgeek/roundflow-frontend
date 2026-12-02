@@ -12,6 +12,8 @@ export const ROUTES = {
   acceptInvite: '/accept-invite',
   /** Where a technician's invite email lands: set name + password, then join the team. */
   technicianSetup: '/app-invite',
+  /** Where the account transfer email lands (the token is in the URL fragment). */
+  acceptTransfer: '/accept-transfer',
   technicianApp: '/technician-app',
   setupWizard: '/setup',
   setupLive: '/setup/live',
@@ -34,6 +36,8 @@ export const ROUTES = {
   /** Opens Settings on Email and branding. */
   settingsEmail: '/settings/email',
   settingsFailedMessages: '/settings/failed-messages',
+  /** Opens Settings on Account transfer (admins), e.g. after signing in again. */
+  settingsAccountTransfer: '/settings/account-transfer',
   /** Stripe Connect redirect URI — register it in Stripe → Connect → Settings. */
   stripeCallback: '/settings/stripe/callback',
   /** Flo AI (admin only): ask questions about your own RoundFlow data. */
