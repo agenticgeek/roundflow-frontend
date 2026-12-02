@@ -62,8 +62,7 @@ export function Composer({ streaming, disabled, onSend, onStop, inputRef, draft,
   }, [showExamples, copy.examples.length])
 
   useLayoutEffect(() => {
-    const element = box.current
-    if (!element) return
+    const element = box.current as HTMLTextAreaElement
     element.style.height = 'auto'
     const content = element.scrollHeight
     element.style.height = `${Math.min(Math.max(content, compact ? MIN_HEIGHT_COMPACT : MIN_HEIGHT), MAX_HEIGHT)}px`

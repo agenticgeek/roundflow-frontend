@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { HttpResponse, http } from 'msw'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { FloScreen } from '@/components/flo/FloScreen'
@@ -137,6 +137,36 @@ describe('FloScreen', () => {
     expect(await screen.findByText('Couldn’t check Flo’s status.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Check Flo’s status again' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Ask Flo' })).toBeEnabled()
+  })
+
+  it('checks the status again on request, and shows when no questions are left', async () => {
+    server.use(http.get(`${API}/flo/status`, () => HttpResponse.json({ error: 'x' }, { status: 500 })))
+    const { user } = renderWithProviders(<FloScreen />)
+    const retry = await screen.findByRole('button', { name: 'Check Flo’s status again' })
+    server.use(http.get(`${API}/flo/status`, () => HttpResponse.json({ ...floStatus, dailyRemaining: 0 })))
+    await user.click(retry)
+    const left = await screen.findByText('0 questions left today')
+    expect(left.querySelector('.bg-danger')).toBeInTheDocument()
+  })
+
+  it('glides the question box to its new place when a conversation starts', async () => {
+    window.matchMedia = ((query: string) => ({ matches: false, media: query })) as unknown as typeof window.matchMedia
+    let top = 0
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() => ({ top: (top += 10) }) as DOMRect)
+    const animate = vi.fn()
+    Object.assign(Element.prototype, { animate })
+    try {
+      const { user } = renderWithProviders(<FloScreen />)
+      await user.click(await screen.findByRole('button', { name: 'Compare my technicians for October' }))
+      await screen.findByRole('region', { name: 'Conversation' })
+      expect(animate).toHaveBeenCalledWith(
+        [{ transform: expect.stringMatching(/^translateY\(-\d+px\)$/) }, { transform: 'translateY(0)' }],
+        expect.objectContaining({ duration: 550 }),
+      )
+    } finally {
+      rect.mockRestore()
+      delete (Element.prototype as { animate?: unknown }).animate
+    }
   })
 
   it('opens an old conversation from History, and deletes one (resetting the open chat)', async () => {

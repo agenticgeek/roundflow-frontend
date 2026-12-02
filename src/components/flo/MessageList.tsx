@@ -62,10 +62,9 @@ export function MessageList({ items, elapsed, busy, onAsk, onRetry }: MessageLis
       // A question was just sent: put it at the top so the answer is read from its start.
       anchored.current = true
       const bubbles = element.querySelectorAll<HTMLElement>('[data-user-item]')
-      const latest = bubbles[bubbles.length - 1]
-      if (latest) {
-        element.scrollTop += latest.getBoundingClientRect().top - element.getBoundingClientRect().top - 16
-      }
+      // The question is in `items`, so its bubble is on the page.
+      const latest = bubbles[bubbles.length - 1] as HTMLElement
+      element.scrollTop += latest.getBoundingClientRect().top - element.getBoundingClientRect().top - 16
     } else if (following.current && !anchored.current) {
       element.scrollTop = element.scrollHeight
     }

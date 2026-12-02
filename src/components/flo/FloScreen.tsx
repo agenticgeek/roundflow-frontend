@@ -66,8 +66,7 @@ export function FloScreen() {
 
   // The box keeps its DOM node across the layout change, so animate it from where it was to where it is.
   useLayoutEffect(() => {
-    const element = dock.current
-    if (!element) return
+    const element = dock.current as HTMLDivElement
     const top = element.getBoundingClientRect().top
     const from = dockTop.current
     dockTop.current = top
