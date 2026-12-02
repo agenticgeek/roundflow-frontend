@@ -44,6 +44,7 @@ const AssignTechnicians = lazy(() => import('@/pages/AssignTechnicians'))
 const FloAi = lazy(() => import('@/pages/FloAi'))
 const TechnicianApp = lazy(() => import('@/pages/TechnicianApp'))
 const TechnicianSetup = lazy(() => import('@/pages/TechnicianSetup'))
+const AcceptTransfer = lazy(() => import('@/pages/AcceptTransfer'))
 
 /** Wrap a lazy page element in a Suspense boundary with the app's loader. */
 function page(node: ReactNode) {
@@ -116,6 +117,10 @@ export const routes: RouteObject[] = [
     element: <ProtectedRoute>{page(<Settings />)}</ProtectedRoute>,
   },
   {
+    path: ROUTES.settingsAccountTransfer,
+    element: <ProtectedRoute>{page(<Settings />)}</ProtectedRoute>,
+  },
+  {
     // Stripe's OAuth return lands here — Settings opens on the Payment section, or the setup
     // wizard's Payments step when setup isn't finished yet.
     path: ROUTES.settingsIntegrations,
@@ -175,6 +180,11 @@ export const routes: RouteObject[] = [
     // Public: reached from a technician's invite email, signed in or not.
     path: ROUTES.technicianSetup,
     element: page(<TechnicianSetup />),
+  },
+  {
+    // Public: reached from an account transfer email, signed in or not.
+    path: ROUTES.acceptTransfer,
+    element: page(<AcceptTransfer />),
   },
   {
     path: ROUTES.forgotPassword,

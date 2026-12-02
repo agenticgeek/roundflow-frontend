@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { authApi } from '@/api/auth.api'
 import { invitesApi } from '@/api/invites.api'
 import { FullScreenLoader } from '@/components/FullScreenLoader'
+import { ROUTES } from '@/config/routes'
 import { ApiError, errorMessage } from '@/lib/errors'
 // === DEV AUTH BACKDOOR START — comment out this import + marked blocks below to disable ===
 import {
@@ -18,6 +19,7 @@ import {
   readPendingInvite,
   resolvePendingInviteToken,
 } from '@/lib/pending-invite'
+import { clearPendingTransfer, readPendingTransfer } from '@/lib/pending-transfer'
 import { queryKeys } from '@/lib/query-keys'
 import { supabase } from '@/lib/supabase'
 import { queryClient } from '@/providers/QueryProvider'
@@ -75,6 +77,8 @@ async function ensureProfile(session: Session): Promise<{ created: boolean }> {
   try {
     await authApi.getMe(undefined, token)
     clearPendingInvite()
+    // On the transfer page the old owner may still be signed in: they sign out and continue with the link.
+    if (window.location.pathname !== ROUTES.acceptTransfer) clearPendingTransfer()
     return { created: false }
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 404) throw error
@@ -83,6 +87,14 @@ async function ensureProfile(session: Session): Promise<{ created: boolean }> {
   // The invite pages accept the invite explicitly after the person sets their name and
   // password — never provision here, or an invited technician would get a business of their own.
   if (isInviteSetupPath()) return { created: false }
+
+  // Same for an account transfer: the page accepts it. Someone who signed in on the way there (Google, or a confirmed
+  // sign-up) goes back to that page, never to a new business; the loader stays up until it loads.
+  if (window.location.pathname === ROUTES.acceptTransfer) return { created: false }
+  if (readPendingTransfer()) {
+    window.location.replace(ROUTES.acceptTransfer)
+    return new Promise(() => undefined)
+  }
 
   const inviteToken = resolvePendingInviteToken(session.user.user_metadata ?? {})
   if (inviteToken) {
@@ -367,6 +379,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               className="mt-6 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white"
             >
               Try again
+            </button>
+            {/* A login whose account was transferred away would otherwise be stuck here. */}
+            <button
+              type="button"
+              onClick={() => {
+                void supabase.auth.signOut({ scope: 'local' }).finally(() => window.location.assign(ROUTES.login))
+              }}
+              className="mt-4 block w-full text-sm font-semibold text-primary underline underline-offset-2"
+            >
+              Sign out
             </button>
           </div>
         </div>

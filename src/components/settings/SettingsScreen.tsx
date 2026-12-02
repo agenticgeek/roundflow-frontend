@@ -70,6 +70,7 @@ import { useGhlStatus } from '@/features/settings/hooks/useGhl'
 import { readIntegrationReturn, useIntegrationReturn } from '@/features/settings/hooks/useIntegrationReturn'
 import { parseInvoiceDueDays } from '@/features/settings/lib/business-rules'
 import { KpiThresholdsPanel } from '@/components/settings/KpiThresholdsPanel'
+import { AccountTransferPanel } from '@/components/settings/AccountTransferPanel'
 import { ClosuresPanel } from '@/features/closures/components/ClosuresPanel' // business closures
 import { isValidPostcodeSector } from '@/lib/postcode'
 import { DashboardIcon } from '@/components/dashboard/DashboardIcon'
@@ -140,6 +141,7 @@ export function SettingsScreen() {
   const isAdmin = useIsAdmin()
   const [activeSection, setActiveSection] = useState<SettingsSectionId>(() => {
     if (location.pathname === ROUTES.settingsFailedMessages && isAdmin) return 'failed-messages'
+    if (location.pathname === ROUTES.settingsAccountTransfer && isAdmin) return 'account-transfer'
     if (location.pathname === ROUTES.settingsEmail) return 'email'
     const returned = readIntegrationReturn(location.search)
     if (returned?.provider === 'ghl') return 'integrations'
@@ -208,6 +210,8 @@ export function SettingsScreen() {
             <ClosuresPanel />
           ) : activeSection === 'failed-messages' && isAdmin ? (
             <FailedMessagesPanel />
+          ) : activeSection === 'account-transfer' && isAdmin ? (
+            <AccountTransferPanel />
           ) : (
             <ServiceCataloguePanel canMutate={canMutate} />
           )}
