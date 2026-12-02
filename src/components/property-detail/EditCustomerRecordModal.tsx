@@ -5,7 +5,7 @@ import { DashboardIcon } from '@/components/dashboard/DashboardIcon'
 import { Field, Input, Select, Textarea } from '@/components/ui'
 import { Modal, ModalButton, modalInputClass } from '@/components/ui/modal'
 import { useToast } from '@/components/ui/toast'
-import type { CleaningFrequency, PaymentMethod, PropertyType } from '@/api/types'
+import type { CleaningFrequency, PaymentMethod, PropertyType, PropertyUpdateInput } from '@/api/types'
 import { useUpdateCustomer } from '@/features/customers/hooks/useCustomers'
 import { useSetPropertyServices, useUpdateProperty } from '@/features/properties/hooks/useProperties'
 import { useServices } from '@/features/settings/hooks/useSettings'
@@ -286,12 +286,17 @@ export function EditCustomerRecordModal({
     if (changed('phone')) customerFields.phone = form.phone.trim() || null
     if (changed('landline')) customerFields.landline = form.landline.trim() || null
     if (changed('email')) customerFields.email = form.email.trim() || null
-    if (changed('streetAddress')) customerFields.addressLine = form.streetAddress.trim()
-    if (changed('postcode')) customerFields.postcode = form.postcode.trim()
-    if (changed('accessNotes')) customerFields.accessNotes = form.accessNotes.trim() || null
-    if (changed('riskNotes')) customerFields.riskNotes = form.riskNotes.trim() || null
-    // Without a plan id the customer endpoint applies plan fields to the primary plan itself.
-    if (!planId) Object.assign(customerFields, planFields)
+
+    // Saved on the opened property and its own plan: PATCH /customers/:id would write property and
+    // plan fields to the customer's main property instead.
+    const propertyFields: PropertyUpdateInput = {}
+    if (changed('streetAddress')) propertyFields.addressLine = form.streetAddress.trim()
+    if (changed('postcode')) propertyFields.postcode = form.postcode.trim()
+    if (changed('propertyType')) propertyFields.propertyType = form.propertyType || null
+    if (changed('accessNotes')) propertyFields.accessNotes = form.accessNotes.trim() || null
+    if (changed('riskNotes')) propertyFields.riskNotes = form.riskNotes.trim() || null
+    // A customer without a property is shown under the customer's own id.
+    const hasProperty = property.id !== customerId
 
     const serviceIds = Object.keys(serviceSel)
     const servicesChanged =
@@ -303,9 +308,8 @@ export function EditCustomerRecordModal({
       if (Object.keys(customerFields).length > 0) {
         await updateCustomer.mutateAsync(customerFields)
       }
-      // Saved on the property itself: PATCH /customers/:id always edits the customer's main property.
-      if (changed('propertyType')) {
-        await updateProperty.mutateAsync({ id: property.id, input: { propertyType: form.propertyType || null } })
+      if (hasProperty && Object.keys(propertyFields).length > 0) {
+        await updateProperty.mutateAsync({ id: property.id, input: propertyFields })
       }
 
       if (planId) {

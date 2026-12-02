@@ -47,8 +47,8 @@ describe('Customers "Property type" filter', () => {
   })
 })
 
-describe('Edit Customer Record property type', () => {
-  function setup(propertyType: string | undefined) {
+describe('Edit Customer Record saves to the opened property', () => {
+  function setup(propertyType: string | undefined, over: { id?: string; primaryPlanId?: null } = {}) {
     const calls: { url: string; body: unknown }[] = []
     const record = async ({ request }: { request: Request }) => {
       calls.push({ url: new URL(request.url).pathname.replace(/^.*(?=\/(customers|properties)\/)/, ''), body: await request.json() })
@@ -66,7 +66,7 @@ describe('Edit Customer Record property type', () => {
       property: { ...detail.property, id: 'p2', propertyType: propertyType as never },
     })!
     const onClose = vi.fn()
-    const { user } = renderWithProviders(<EditCustomerRecordModal open property={property} customerId="c1" onClose={onClose} />)
+    const { user } = renderWithProviders(<EditCustomerRecordModal open property={{ ...property, ...over }} customerId="c1" onClose={onClose} />)
     return { calls, onClose, user }
   }
 
@@ -74,6 +74,41 @@ describe('Edit Customer Record property type', () => {
     const { calls, onClose, user } = setup('OFFICE')
     expect(screen.getByRole('button', { name: 'Office' })).toBeInTheDocument()
     await user.type(screen.getByDisplayValue('Jo Coates'), ' Ltd')
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(calls).toEqual([{ url: '/customers/c1', body: { name: 'Jo Coates Ltd' } }])
+  })
+
+  it('sends address, postcode and notes to the opened property, not the customer', async () => {
+    const { calls, onClose, user } = setup('HOUSE')
+    for (const [from, to] of [
+      ['4 Hotspur Street', '9 Second St'], ['NE66 1TD', 'NE66 2BB'], ['Gate code 1234', 'Side gate'], ['Dog in garden', 'Cat'],
+    ] as const) {
+      const box = screen.getByDisplayValue(from)
+      await user.clear(box)
+      await user.type(box, to)
+    }
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(calls).toEqual([
+      { url: '/properties/p2', body: { addressLine: '9 Second St', postcode: 'NE66 2BB', accessNotes: 'Side gate', riskNotes: 'Cat' } },
+    ])
+  })
+
+  it('never writes a price to the main property when the opened one has no plan', async () => {
+    const { calls, onClose, user } = setup('HOUSE', { primaryPlanId: null })
+    const price = screen.getByDisplayValue('20')
+    await user.clear(price)
+    await user.type(price, '35')
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(calls).toEqual([])
+  })
+
+  it('never sends the customer id to the property endpoint when there is no property', async () => {
+    const { calls, onClose, user } = setup('HOUSE', { id: 'c1' })
+    await user.type(screen.getByDisplayValue('Jo Coates'), ' Ltd')
+    await user.type(screen.getByDisplayValue('4 Hotspur Street'), ' North')
     await user.click(screen.getByRole('button', { name: 'Save Changes' }))
     await waitFor(() => expect(onClose).toHaveBeenCalled())
     expect(calls).toEqual([{ url: '/customers/c1', body: { name: 'Jo Coates Ltd' } }])
