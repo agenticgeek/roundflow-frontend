@@ -35,6 +35,8 @@ export default function AcceptTransfer() {
   const [checkEmail, setCheckEmail] = useState(false)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  /** null until they type: the login's own name (Google gives one) is suggested. */
+  const [typedName, setTypedName] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -97,8 +99,8 @@ export default function AcceptTransfer() {
 
   const { email } = preview
 
-  async function accept(transferToken: string, accessToken: string) {
-    await ownerTransferApi.accept(transferToken, accessToken)
+  async function accept(transferToken: string, name: string, accessToken: string) {
+    await ownerTransferApi.accept(transferToken, name, accessToken)
     clearPendingTransfer()
     // Both answered "no profile" until now; the route guards need the new answers.
     await Promise.all([
@@ -130,13 +132,32 @@ export default function AcceptTransfer() {
         </Message>
       )
     }
+    const suggested: unknown = session.user.user_metadata?.full_name ?? session.user.user_metadata?.name
+    const name = typedName ?? (typeof suggested === 'string' ? suggested : '')
     return (
       <Message title={copy.title} body={fillCopy(copy.confirmBody, { email })}>
         <Facts />
-        <PrimaryButton type="button" loading={busy} onClick={() => void run(() => accept(token, session.access_token))}>
-          {busy ? copy.accepting : copy.accept}
-        </PrimaryButton>
-        {error ? <FieldError message={error} /> : null}
+        <form
+          noValidate
+          className="space-y-4 text-left"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!name.trim()) return setError(copy.errors.nameRequired)
+            void run(() => accept(token, name.trim(), session.access_token))
+          }}
+        >
+          <Field label={copy.name}>
+            <Input
+              value={name}
+              onChange={(event) => setTypedName(event.target.value)}
+              placeholder={copy.namePlaceholder}
+              maxLength={255}
+              autoComplete="name"
+            />
+          </Field>
+          <PrimaryButton loading={busy}>{busy ? copy.accepting : copy.accept}</PrimaryButton>
+          {error ? <FieldError message={error} /> : null}
+        </form>
       </Message>
     )
   }

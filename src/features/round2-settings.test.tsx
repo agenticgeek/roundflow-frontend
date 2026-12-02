@@ -23,7 +23,7 @@ import { renderWithProviders } from '@/test/render'
 
 const ALLOWED = new Set([
   'address', 'amount', 'businessName', 'customerName', 'date', 'dueDate', 'firstName',
-  'invoiceNumber', 'paymentLink', 'roundName', 'technicianName',
+  'invoiceNumber', 'paymentLink', 'roundName', 'services', 'technicianName',
 ])
 
 describe('message template placeholders (D1)', () => {

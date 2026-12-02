@@ -8,7 +8,7 @@ import { API, apiError } from '@/test/msw/typed'
 
 const { auth, ctx } = vi.hoisted(() => ({
   auth: { signUp: vi.fn(), signInWithPassword: vi.fn(), signInWithOAuth: vi.fn(), signOut: vi.fn() },
-  ctx: { session: null as { access_token: string; user: { email: string } } | null },
+  ctx: { session: null as { access_token: string; user: { email: string; user_metadata?: Record<string, unknown> } } | null },
 }))
 vi.mock('@/lib/supabase', () => ({
   getCachedAccessToken: () => null,
@@ -20,7 +20,10 @@ vi.mock('@/lib/auth', () => ({ useAuth: () => ({ session: ctx.session, loading: 
 import AcceptTransfer from '@/pages/AcceptTransfer'
 import { readPendingTransfer } from '@/lib/pending-transfer'
 
-const signedInAs = (email: string) => ({ access_token: 'at', user: { email } })
+const signedInAs = (email: string, user_metadata: Record<string, unknown> = { full_name: 'Nina New' }) => ({
+  access_token: 'at',
+  user: { email, user_metadata },
+})
 const invalidLink = () => apiError(410, 'gone', 'TRANSFER_LINK_INVALID')
 const preview = vi.fn()
 const accept = vi.fn()
@@ -75,8 +78,21 @@ describe('AcceptTransfer', () => {
     await user.click(button)
     expect(await screen.findByText('dashboard page')).toBeInTheDocument()
     expect(preview).toHaveBeenCalledWith({ token: 'tok' })
-    expect(accept).toHaveBeenCalledWith('Bearer at', { token: 'tok' })
+    expect(accept).toHaveBeenCalledWith('Bearer at', { token: 'tok', name: 'Nina New' })
     expect(readPendingTransfer()).toBeNull()
+  })
+
+  it.each([[{}], [{ name: 5 }]])('asks for a name when the login has none (%o), and sends the typed one', async (metadata) => {
+    ctx.session = signedInAs('new@example.com', metadata)
+    const { user } = open()
+    const button = await screen.findByRole('button', { name: 'Accept the transfer' })
+    await user.click(button)
+    expect(screen.getByText('Enter your name.')).toBeInTheDocument()
+    expect(accept).not.toHaveBeenCalled()
+    await user.type(screen.getByLabelText('Your name'), ' Sam Lee ')
+    await user.click(button)
+    expect(await screen.findByText('dashboard page')).toBeInTheDocument()
+    expect(accept).toHaveBeenCalledWith('Bearer at', { token: 'tok', name: 'Sam Lee' })
   })
 
   it('Google: keeps the token in this browser, not in the redirect, and shows a failure', async () => {

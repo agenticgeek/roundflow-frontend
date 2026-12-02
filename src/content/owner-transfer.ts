@@ -5,7 +5,7 @@ export const ownerTransferContent = {
     subheading: 'Move your account to a new email address, or hand it over to someone else',
     notes: [
       'The new person signs in with the new email (Google or password) and gets this account with its settings and data.',
-      'You lose access as soon as they accept.',
+      'You lose access as soon as they accept. We’ll email you when that happens.',
       'Your business contact email, Stripe and GoCardless are not changed. Update those separately.',
     ],
     emailLabel: 'New email address',
@@ -39,6 +39,8 @@ export const ownerTransferContent = {
       'The previous login stops working straight away.',
       'The business contact email, Stripe and GoCardless are not changed. Check them in Settings.',
     ],
+    name: 'Your name',
+    namePlaceholder: 'e.g. Sarah Johnson',
     accept: 'Accept the transfer',
     accepting: 'Transferring…',
     email: 'Email',
@@ -51,6 +53,7 @@ export const ownerTransferContent = {
     forgot: 'Forgot password?',
     working: 'Please wait…',
     errors: {
+      nameRequired: 'Enter your name.',
       passwordShort: 'Use at least 8 characters.',
       mismatch: 'Passwords do not match',
       signIn: 'Wrong email or password',

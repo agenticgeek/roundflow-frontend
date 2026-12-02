@@ -21,6 +21,7 @@ export const ownerTransferApi = {
   /** Public: the new owner may not have a login yet. The token goes in the body, never in a URL. */
   preview: (token: string) =>
     api<OwnerTransferPreview>('/owner-transfer/preview', { method: 'POST', body: JSON.stringify({ token }), public: true }),
-  accept: (token: string, accessToken: string) =>
-    api<void>('/owner-transfer/accept', { method: 'POST', body: JSON.stringify({ token }), accessToken }),
+  /** `name` replaces the previous owner's name on the account. */
+  accept: (token: string, name: string, accessToken: string) =>
+    api<void>('/owner-transfer/accept', { method: 'POST', body: JSON.stringify({ token, name }), accessToken }),
 }
