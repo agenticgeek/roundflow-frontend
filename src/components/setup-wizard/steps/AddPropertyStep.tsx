@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Round, ServiceArea } from '@/api/types'
 import type { AddPropertyData, PropertyDraft, PropertyRecord } from '@/types/setup-wizard'
 import { setupWizardContent } from '@/content/setup-wizard'
+import { setupStepPosition } from '@/config/setup-wizard'
 import type { SelectOption } from '@/content/setup-wizard'
 import { SegmentCardGroup } from '@/components/setup-wizard/SegmentCardGroup'
 import { ImportPropertiesPanel, type BulkSaveResult } from '@/components/setup-wizard/ImportPropertiesPanel'
@@ -32,6 +33,7 @@ function sumServicePrices(
 
 /** Backend step number of Rounds — the copy points there by its stepper position. */
 const ROUNDS_STEP = 8
+const AREAS_STEP = 7
 
 interface AddPropertyStepProps {
   initialValues: AddPropertyData
@@ -398,7 +400,9 @@ export function AddPropertyStep({
             </div>
             <p className="text-sm text-muted">
               {!match
-                ? roundCopy.noAreaHint
+                ? postcodeComplete
+                  ? fillCopy(roundCopy.noAreaMatch, { step: setupStepPosition(AREAS_STEP) + 1 })
+                  : roundCopy.noAreaHint
                 : areaRounds.length === 0
                   ? fillCopy(roundCopy.noRounds, { area: match.area.name, step: roundsStepNumber })
                   : fillCopy(roundCopy.areaHint, { area: match.area.name })}
@@ -531,7 +535,8 @@ export function AddPropertyStep({
 
           {saveError ? <FieldError message={saveError} /> : null}
 
-          <div className="flex flex-wrap justify-end gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <p className="mr-auto text-sm text-muted">{content.saveHint}</p>
             <button type="button" onClick={() => void saveProperty(true)} disabled={adding} className={secondaryButtonClass}>
               {content.actions.saveAndAdd}
             </button>

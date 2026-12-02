@@ -91,6 +91,8 @@ export const settingsContent = {
     goCardlessConnect: {
       tokenLabel: 'Access token',
       tokenPlaceholder: 'Paste your GoCardless access token',
+      tokenHint:
+        'In your GoCardless dashboard, go to Developers → Create → Access token and choose read-write access. Copy it as soon as it’s created.',
       tokenRequired: 'Paste your GoCardless access token.',
       environmentLabel: 'Environment',
       environments: [

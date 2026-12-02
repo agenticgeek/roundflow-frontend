@@ -63,6 +63,7 @@ export function GoCardlessTokenForm({
           placeholder={copy.tokenPlaceholder}
           autoComplete="off"
         />
+        <p className="mt-1.5 text-xs text-muted">{copy.tokenHint}</p>
       </Field>
       <Field label={copy.environmentLabel} labelWeight="medium" size="sm">
         <Select

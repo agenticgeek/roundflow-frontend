@@ -91,6 +91,7 @@ export function AppSidebarNav({
         {navItems.map((item) => (
           <NavLink
             key={item.id}
+            data-nav-id={item.id}
             to={item.route}
             title={collapsed ? item.label : undefined}
             onClick={() => {
