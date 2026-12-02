@@ -10,9 +10,12 @@ import { useToast } from '@/components/ui/toast'
 import { useDebtPaymentLink } from '@/features/debt/hooks/useDebt'
 import { useAppBootstrap } from '@/providers/AppBootstrapProvider'
 
+/** What the modal needs: a debt board row, or any unpaid invoice. Keep the same object while the modal is open. */
+export type PaymentLinkRecord = Pick<DebtCustomerRecord, 'invoiceId' | 'customer' | 'amountOwed'>
+
 interface SendPaymentLinkModalProps {
   open: boolean
-  record: DebtCustomerRecord | null
+  record: PaymentLinkRecord | null
   onClose: () => void
 }
 
@@ -20,7 +23,7 @@ function firstName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] ?? fullName
 }
 
-function applyTemplate(body: string, record: DebtCustomerRecord) {
+function applyTemplate(body: string, record: PaymentLinkRecord) {
   return body
     .replaceAll('{firstName}', firstName(record.customer))
     .replaceAll('{amount}', record.amountOwed)

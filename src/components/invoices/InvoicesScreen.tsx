@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { InvoiceListFilters, InvoiceListRow } from '@/api/invoices.api'
 import type { PaymentListFilters } from '@/api/payments.api'
+import { SendPaymentLinkModal, type PaymentLinkRecord } from '@/components/debt-payment/SendPaymentLinkModal'
 import { BulkSendInvoicesModal } from '@/components/invoices/BulkSendInvoicesModal'
 import { MarkInvoicePaidModal } from '@/components/invoices/MarkInvoicePaidModal'
 import { SendInvoiceModal } from '@/components/invoices/SendInvoiceModal'
@@ -10,6 +11,7 @@ import { Pager } from '@/components/ui/pager'
 import { SkeletonTableRows } from '@/components/ui/skeleton-cards'
 import { useToast } from '@/components/ui/toast'
 import { invoicesContent, type InvoicesTab } from '@/content/invoices'
+import { sharedActionsContent } from '@/content/shared-actions'
 import { useExportCsv, useInvoiceList, usePaymentList } from '@/features/invoices/hooks/useInvoiceLists'
 import {
   compactFilters,
@@ -128,6 +130,7 @@ function InvoicesPanel() {
   const list = useInvoiceList({ ...filters, page })
   const csv = useCsvExport()
   const [modal, setModal] = useState<InvoiceModal>(null)
+  const [cardLink, setCardLink] = useState<PaymentLinkRecord | null>(null)
   const [selection, setSelection] = useState({ key: `${filterKey}|${page}`, ids: new Set<string>() })
   const selected = selection.key === `${filterKey}|${page}` ? selection.ids : new Set<string>()
 
@@ -266,6 +269,15 @@ function InvoicesPanel() {
                         </button>
                         <button
                           type="button"
+                          className={linkButtonClass}
+                          onClick={() =>
+                            setCardLink({ invoiceId: row.id, customer: customerName(row), amountOwed: formatListMoney(row.total) })
+                          }
+                        >
+                          {sharedActionsContent.cardLink.action}
+                        </button>
+                        <button
+                          type="button"
                           className={cn(linkButtonClass, 'text-success')}
                           onClick={() => setModal({ kind: 'mark-paid', row })}
                         >
@@ -306,6 +318,7 @@ function InvoicesPanel() {
           onClose={() => setModal(null)}
         />
       ) : null}
+      <SendPaymentLinkModal open={cardLink !== null} record={cardLink} onClose={() => setCardLink(null)} />
       {modal?.kind === 'mark-paid' ? (
         <MarkInvoicePaidModal
           invoice={{

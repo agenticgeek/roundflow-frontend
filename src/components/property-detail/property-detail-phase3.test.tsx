@@ -313,6 +313,23 @@ describe('InvoiceSendPanel (GAP-034 / GAP-027 part 2)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
+
+  it('opens the card link dialog for an unpaid invoice, and closes it again', async () => {
+    const { user } = renderWithProviders(
+      <InvoiceSendPanel invoice={invoice({ customer: { name: '', email: null, phone: null, addressLine: null, postcode: null } })} customerName="Jo Coates" />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Send card link' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Jo Coates')).toBeInTheDocument()
+    expect(within(dialog).getByText('£20.00')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it.each(['PAID', 'VOID'] as const)('has no card link button on a %s invoice', (status) => {
+    renderWithProviders(<InvoiceSendPanel invoice={invoice({ status })} customerName="Jo" />)
+    expect(screen.queryByRole('button', { name: 'Send card link' })).not.toBeInTheDocument()
+  })
 })
 
 function photo(overrides: Partial<PhotoRow> = {}): PhotoRow {

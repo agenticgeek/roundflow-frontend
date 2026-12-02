@@ -42,6 +42,7 @@ export const sharedActionsContent = {
       to: null,
     },
   } as Record<string, { message: string; hint: string; cta: string | null; to: 'integrations' | 'email' | null }>,
+  cardLink: { action: 'Send card link' },
   markPaid: {
     action: 'Mark as paid',
     title: 'Mark invoice as paid',
