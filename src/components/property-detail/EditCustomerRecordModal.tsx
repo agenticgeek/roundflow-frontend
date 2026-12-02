@@ -31,7 +31,8 @@ interface EditCustomerForm {
   email: string
   streetAddress: string
   postcode: string
-  propertyType: string
+  /** '' = no type set. */
+  propertyType: PropertyType | ''
   frequency: string
   price: string
   cleanMethod: string
@@ -74,6 +75,11 @@ function cleanMethodOptionValue(method: string) {
   return ''
 }
 
+/** '' when the property has no type (the record shows "—"). */
+function propertyTypeOptionValue(type: string): PropertyType | '' {
+  return propertyDetailContent.editCustomerModal.propertyTypeOptions.find((option) => option.value === type)?.value ?? ''
+}
+
 function buildForm(property: PropertyDetailRecord): EditCustomerForm {
   const { street, postcode } = splitAddress(property.fullAddress)
 
@@ -84,7 +90,7 @@ function buildForm(property: PropertyDetailRecord): EditCustomerForm {
     email: property.email,
     streetAddress: street,
     postcode,
-    propertyType: property.propertyType.toLowerCase().includes('commercial') ? 'commercial' : 'residential',
+    propertyType: propertyTypeOptionValue(property.propertyType),
     frequency: frequencyOptionValue(property.frequency),
     price: priceValue(property.price),
     cleanMethod: cleanMethodOptionValue(property.cleanMethod),
@@ -145,10 +151,6 @@ function toApiFrequency(value: string): CleaningFrequency {
   if (value === 'every-8-weeks') return 'EIGHT_WEEKLY'
   if (value === 'every-6-weeks') return 'SIX_WEEKLY'
   return 'FOUR_WEEKLY'
-}
-
-function toApiPropertyType(value: string): PropertyType {
-  return value === 'commercial' ? 'COMMERCIAL' : 'HOUSE'
 }
 
 function toApiCleanMethod(value: string) {
@@ -286,7 +288,6 @@ export function EditCustomerRecordModal({
     if (changed('email')) customerFields.email = form.email.trim() || null
     if (changed('streetAddress')) customerFields.addressLine = form.streetAddress.trim()
     if (changed('postcode')) customerFields.postcode = form.postcode.trim()
-    if (changed('propertyType')) customerFields.propertyType = toApiPropertyType(form.propertyType)
     if (changed('accessNotes')) customerFields.accessNotes = form.accessNotes.trim() || null
     if (changed('riskNotes')) customerFields.riskNotes = form.riskNotes.trim() || null
     // Without a plan id the customer endpoint applies plan fields to the primary plan itself.
@@ -301,6 +302,10 @@ export function EditCustomerRecordModal({
     try {
       if (Object.keys(customerFields).length > 0) {
         await updateCustomer.mutateAsync(customerFields)
+      }
+      // Saved on the property itself: PATCH /customers/:id always edits the customer's main property.
+      if (changed('propertyType')) {
+        await updateProperty.mutateAsync({ id: property.id, input: { propertyType: form.propertyType || null } })
       }
 
       if (planId) {
@@ -435,7 +440,7 @@ export function EditCustomerRecordModal({
           <Select
             inputSize="sm"
             value={form.propertyType}
-            onChange={(event) => updateField('propertyType', event.target.value)}
+            onChange={(event) => updateField('propertyType', event.target.value as PropertyType | '')}
             options={[...editCustomerModal.propertyTypeOptions]}
             className={modalSelectClass}
           />

@@ -31,6 +31,7 @@ function customerListQuery(params: CustomerListParams) {
       search: params.search,
       roundId: params.roundId,
       status: params.status,
+      propertyGroup: params.propertyGroup,
       page: params.page,
       pageSize: params.pageSize,
     }),
@@ -77,6 +78,7 @@ export function useCustomers(params: CustomerListParams = {}, enabled = true) {
     params.search,
     params.roundId,
     params.status,
+    params.propertyGroup,
     params.pageSize,
   ])
 
