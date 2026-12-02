@@ -1903,7 +1903,7 @@ export const setupWizardContent = {
       openButton: 'Import from CSV',
       title: 'Import properties from a spreadsheet',
       description:
-        'Upload a CSV or Excel (.xlsx) file, or paste rows copied from your customer export. We read the name, phone, email and service address columns. Pick the round to apply to every imported property — you can edit each one later.',
+        'Upload a CSV or Excel (.xlsx) file, or paste rows copied from your customer export. We read the name, phone, email and service address columns. Pick the round to apply to every imported property — you can edit each one later. Rows with the same mobile or email are added to the same customer.',
       pasteLabel: 'Paste your rows (including the header row)',
       pastePlaceholder:
         'First name\tLast name\tMobile phone\tEmail\tService street 1\tService city\tService postcode\nOliver\tClarke\t07500 208 733\toliver@example.com\t63 Manor Road\tLiverpool\tL24 2XD',
