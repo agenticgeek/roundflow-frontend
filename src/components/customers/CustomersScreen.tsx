@@ -15,7 +15,7 @@ import { CustomersScreenSkeleton } from '@/components/customers/CustomersSkeleto
 import { ImportPropertiesPanel, type BulkSaveResult } from '@/components/setup-wizard/ImportPropertiesPanel'
 import { setupWizardContent } from '@/content/setup-wizard'
 import type { PropertyDraft } from '@/types/setup-wizard'
-import type { CustomerListParams } from '@/api/types'
+import type { CustomerListParams, PropertyGroup } from '@/api/types'
 import { LoadingOverlay } from '@/components/ui/loading-overlay'
 import { Pager } from '@/components/ui/pager'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
@@ -97,6 +97,7 @@ export function CustomersScreen() {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [roundId, setRoundId] = useState('all')
+  const [propertyGroup, setPropertyGroup] = useState<PropertyGroup | 'all'>('all')
   const [statusIds, setStatusIds] = useState<string[]>(() => [...defaultStatusFilters])
   const [assignRecordId, setAssignRecordId] = useState<string | null>(null)
   const [showImport, setShowImport] = useState(false)
@@ -114,7 +115,7 @@ export function CustomersScreen() {
   const apiRoundId = roundId !== 'all' && roundId !== 'not-assigned' ? roundId : undefined
 
   // Paging restarts at 1 whenever the search or a filter changes.
-  const filterKey = `${debouncedSearch}|${roundId}|${statusIds.join(',')}`
+  const filterKey = `${debouncedSearch}|${roundId}|${propertyGroup}|${statusIds.join(',')}`
   const [pageState, setPageState] = useState({ key: filterKey, page: 1 })
   const page = pageState.key === filterKey ? pageState.page : 1
 
@@ -123,10 +124,11 @@ export function CustomersScreen() {
       search: debouncedSearch || undefined,
       roundId: apiRoundId,
       status: serverStatus,
+      propertyGroup: propertyGroup === 'all' ? undefined : propertyGroup,
       page,
       pageSize: CUSTOMERS_PAGE_SIZE,
     }),
-    [apiRoundId, debouncedSearch, page, serverStatus],
+    [apiRoundId, debouncedSearch, page, propertyGroup, serverStatus],
   )
   const customersQuery = useCustomers(listParams)
   const pagination = customersQuery.data?.pagination
@@ -338,6 +340,14 @@ export function CustomersScreen() {
             value={roundId}
             onChange={(event) => setRoundId(event.target.value)}
             options={roundOptions}
+            className="min-w-36 border-accent/25 bg-accent-surface shadow-none"
+          />
+          <Select
+            inputSize="sm"
+            aria-label={customersContent.filters.propertyGroup.label}
+            value={propertyGroup}
+            onChange={(event) => setPropertyGroup(event.target.value as PropertyGroup | 'all')}
+            options={[...customersContent.filters.propertyGroup.options]}
             className="min-w-36 border-accent/25 bg-accent-surface shadow-none"
           />
           <MultiSelect

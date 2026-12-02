@@ -193,8 +193,12 @@ export const propertyDetailContent = {
       riskNotes: 'e.g. Aggressive dog, slippery path...',
     },
     propertyTypeOptions: [
-      { value: 'residential', label: 'Residential' },
-      { value: 'commercial', label: 'Commercial' },
+      { value: '', label: 'Not set' },
+      { value: 'HOUSE', label: 'House' },
+      { value: 'FLAT_APARTMENT', label: 'Flat / Apartment' },
+      { value: 'COMMERCIAL', label: 'Commercial' },
+      { value: 'OFFICE', label: 'Office' },
+      { value: 'CONSERVATORY', label: 'Conservatory' },
     ],
     frequencyOptions: [
       { value: 'every-4-weeks', label: 'Every 4 weeks' },

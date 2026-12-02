@@ -111,10 +111,15 @@ export type CustomerCreateInput = {
   property?: Omit<PropertyCreateInput, 'customerName' | 'phone' | 'email'>
 }
 
+/** commercial = Commercial, Office; residential = House, Flat, Conservatory; unset = no type. */
+export type PropertyGroup = 'commercial' | 'residential' | 'unset'
+
 export type CustomerListParams = {
   search?: string
   roundId?: string
   status?: LifecycleStatus | 'HOLD'
+  // CONTRACT-DIFF: not in the generated OpenAPI types yet.
+  propertyGroup?: PropertyGroup
   page?: number
   pageSize?: number
 }
