@@ -8,6 +8,7 @@ import { TodaysWorkScreen } from '@/components/todays-work/TodaysWorkScreen'
 import { TodaysWorkRoundsTable } from '@/components/todays-work/TodaysWorkRoundsTable'
 import { todaysWorkContent } from '@/content/todays-work'
 import {
+  excludedVisitIds,
   formatPounds,
   selectedTotals,
   skipReasonLabel,
@@ -76,6 +77,9 @@ describe('bulk invoice helpers (GAP-014)', () => {
     expect(skipReasonLabel(undefined)).toBe('Not completed yet')
     expect(selectedTotals(preview.items, new Set())).toEqual({ count: 3, amount: 35.5 })
     expect(selectedTotals(preview.items, new Set(['v1']))).toEqual({ count: 2, amount: 15.5 })
+    // One item can cover several visits; an item without an id is left out under ''.
+    const items = [{ visitId: 'v1', visitIds: ['v1', 'v4'] }, { visitId: 'v2' }, {}]
+    expect(excludedVisitIds(items, new Set(['v1', 'v2', '']))).toEqual(['v1', 'v4', 'v2', ''])
   })
 
   it('summarises created and failed invoices, incl. created-but-not-sent', () => {
