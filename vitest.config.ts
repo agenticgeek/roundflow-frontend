@@ -233,6 +233,11 @@ const AUDIT_REMEDIATION_FILES = [
   'src/features/closures/components/ApplyPreviewDialog.tsx',
   'src/features/closures/components/ClosureWarning.tsx',
   'src/content/closures.ts',
+  // Onboarding guide: first-run app tour
+  'src/content/onboarding-guide.ts',
+  'src/lib/onboarding-tour.ts',
+  'src/components/app/OnboardingGuide.tsx',
+  'src/components/app/ReplayTourButton.tsx',
 ]
 
 export default defineConfig({

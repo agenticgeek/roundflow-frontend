@@ -52,6 +52,7 @@ import {
   type SettingsServiceAreaRow,
   type SettingsTechnicianRow,
 } from '@/features/settings/lib/mappers'
+import { ReplayTourButton } from '@/components/app/ReplayTourButton'
 import { useAppBootstrap } from '@/providers/AppBootstrapProvider'
 import { EmailBrandingPanel } from '@/features/email/components/EmailBrandingPanel'
 import { FailedMessagesPanel } from '@/features/integrations/components/FailedMessagesPanel'
@@ -157,6 +158,7 @@ export function SettingsScreen() {
           {settingsContent.title}
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">{settingsContent.subtitle}</p>
+        <ReplayTourButton />
         {!canMutate ? (
           <p className="mt-2 text-sm text-muted">
             You can view settings, but only admins and managers can make changes.
